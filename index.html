@@ -1,0 +1,881 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MediConnect - Telehealth Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .tab:hover {
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .tab.active {
+            background: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+
+        button {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .output {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 500;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            border-left: 4px solid #4CAF50;
+            white-space: pre-line;
+        }
+
+        .success {
+            background: rgba(76, 175, 80, 0.1);
+            color: #2e7d32;
+            border-left-color: #4CAF50;
+        }
+
+        .error {
+            background: rgba(244, 67, 54, 0.1);
+            color: #c62828;
+            border-left-color: #f44336;
+        }
+
+        .warning {
+            background: rgba(255, 152, 0, 0.1);
+            color: #ef6c00;
+            border-left-color: #ff9800;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .card h3 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .online {
+            background: #4CAF50;
+        }
+
+        .offline {
+            background: #f44336;
+        }
+
+        .pending {
+            background: #ff9800;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .floating-action {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .floating-action:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 30px rgba(76, 175, 80, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 MediConnect</h1>
+            <p>Telehealth + Outreach Services Platform</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('register')">📝 Register</button>
+            <button class="tab" onclick="showTab('login')">🔐 Login</button>
+            <button class="tab" onclick="showTab('appointments')">📅 Book Appointment</button>
+            <button class="tab" onclick="showTab('mobile')">🚑 Mobile Units</button>
+            <button class="tab" onclick="showTab('rural')">🌾 Rural Health</button>
+            <button class="tab" onclick="showTab('occupational')">🏭 Occupational</button>
+            <button class="tab" onclick="showTab('ai')">🤖 AI Diagnostics</button>
+            <button class="tab" onclick="showTab('summary')">📋 Summary</button>
+        </div>
+
+        <!-- Register Tab -->
+        <div id="register" class="tab-content active">
+            <div class="card">
+                <h3>Create Your Account</h3>
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" placeholder="Enter your full name" />
+                </div>
+                <div class="form-group">
+                    <label for="reg-age">Age</label>
+                    <input type="number" id="reg-age" placeholder="Enter your age" />
+                </div>
+                <div class="form-group">
+                    <label for="reg-phone">Phone Number</label>
+                    <input type="tel" id="reg-phone" placeholder="Enter your phone number" />
+                </div>
+                <div class="form-group">
+                    <label for="reg-userid">User ID</label>
+                    <input type="text" id="reg-userid" placeholder="Create a unique user ID" />
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" placeholder="Create a secure password" />
+                </div>
+                <button onclick="register()">Create Account</button>
+                <div id="register-output" class="output"></div>
+            </div>
+        </div>
+
+        <!-- Login Tab -->
+        <div id="login" class="tab-content">
+            <div class="card">
+                <h3>Login to Your Account</h3>
+                <div class="form-group">
+                    <label for="login-userid">User ID</label>
+                    <input type="text" id="login-userid" placeholder="Enter your user ID" />
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password" />
+                </div>
+                <button onclick="login()">Login</button>
+                <button onclick="logout()" style="background: #f44336; margin-left: 10px;">
+                    Logout
+                </button>
+                <div id="login-output" class="output"></div>
+            </div>
+        </div>
+
+        <!-- Appointments Tab -->
+        <div id="appointments" class="tab-content">
+            <div class="card">
+                <h3>Book Doctor Appointment</h3>
+                <div class="form-group">
+                    <label for="hospital-select">Select Hospital</label>
+                    <select id="hospital-select" onchange="updateDoctors()">
+                        <option value="">Choose a hospital</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="doctor-select">Select Doctor</label>
+                    <select id="doctor-select" onchange="updateSlots()">
+                        <option value="">Choose a doctor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="slot-select">Select Time Slot</label>
+                    <select id="slot-select">
+                        <option value="">Choose a time slot</option>
+                    </select>
+                </div>
+                <button onclick="bookAppointment()">Book Appointment</button>
+                <div id="appointment-output" class="output"></div>
+            </div>
+        </div>
+
+        <!-- Mobile Units Tab -->
+        <div id="mobile" class="tab-content">
+            <div class="card">
+                <h3>Mobile Health Unit Booking</h3>
+                <div class="form-group">
+                    <label for="service-select">Select Service</label>
+                    <select id="service-select" onchange="updateMobileSlots()">
+                        <option value="">Choose a service</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="mobile-slot-select">Select Time Slot</label>
+                    <select id="mobile-slot-select">
+                        <option value="">Choose a time slot</option>
+                    </select>
+                </div>
+                <button onclick="bookMobileUnit()">Book Mobile Unit</button>
+                <div id="mobile-output" class="output"></div>
+            </div>
+        </div>
+
+        <!-- Rural Health Tab -->
+        <div id="rural" class="tab-content">
+            <div class="card">
+                <h3>Rural Telemedicine - Submit Vitals</h3>
+                <div class="form-group">
+                    <label for="bp-input">Blood Pressure (e.g., 140/90)</label>
+                    <input type="text" id="bp-input" placeholder="Enter blood pressure" />
+                </div>
+                <div class="form-group">
+                    <label for="sugar-input">Blood Sugar (mg/dl)</label>
+                    <input type="number" id="sugar-input" placeholder="Enter blood sugar level" />
+                </div>
+                <div class="form-group">
+                    <label for="oxygen-input">Oxygen Saturation (%)</label>
+                    <input type="number" id="oxygen-input" placeholder="Enter oxygen saturation" />
+                </div>
+                <button onclick="submitVitals()">Submit Vitals</button>
+                <button onclick="showVitalsHistory()" style="background: #2196F3; margin-left: 10px;">Show History</button>
+                <div id="vitals-output" class="output"></div>
+            </div>
+        </div>
+
+        <!-- Occupational Health Tab -->
+        <div id="occupational" class="tab-content">
+            <div class="card">
+                <h3>Occupational Health Management</h3>
+                <div class="grid">
+                    <div>
+                        <h4>Register Company</h4>
+                        <div class="form-group">
+                            <label for="company-name">Company Name</label>
+                            <input type="text" id="company-name" placeholder="Enter company name" />
+                        </div>
+                        <div class="form-group">
+                            <label for="employees-count">Number of Employees</label>
+                            <input type="number" id="employees-count" placeholder="Enter employee count" />
+                        </div>
+                        <button onclick="registerCompany()">Register Company</button>
+                    </div>
+                    <div>
+                        <h4>Schedule Audit</h4>
+                        <div class="form-group">
+                            <label for="audit-company">Company Name</label>
+                            <input type="text" id="audit-company" placeholder="Enter company name" />
+                        </div>
+                        <div class="form-group">
+                            <label for="audit-date">Audit Date</label>
+                            <input type="date" id="audit-date" />
+                        </div>
+                        <button onclick="scheduleAudit()">Schedule Audit</button>
+                    </div>
+                </div>
+                <div id="occupational-output" class="output"></div>
+            </div>
+        </div>
+
+        <!-- AI Diagnostics Tab -->
+        <div id="ai" class="tab-content">
+            <div class="card">
+                <h3>AI-Assisted Diagnostics</h3>
+                <div class="form-group">
+                    <label for="symptoms-input">Describe Your Symptoms</label>
+                    <textarea id="symptoms-input" rows="4" placeholder="Enter your symptoms in detail..."></textarea>
+                </div>
+                <button onclick="aiDiagnose()">Run AI Diagnostic</button>
+                <div id="ai-output" class="output"></div>
+            </div>
+        </div>
+
+        <!-- Summary Tab -->
+        <div id="summary" class="tab-content">
+            <div class="card">
+                <h3>Appointment Summary</h3>
+                <button onclick="viewSummary()">Show My Appointments</button>
+                <div id="summary-output" class="output"></div>
+            </div>
+        </div>
+    </div>
+
+    <button class="floating-action" onclick="showTab('appointments')" title="Quick Book Appointment">📅</button>
+
+    <script>
+        // Data storage (in-memory) - Global variables
+        let hospitals = {
+            "HeartCare Hospital": {
+                "D001": {
+                    "name": "Dr. Smith",
+                    "specialization": "Cardiologist",
+                    "slots": ["10:00 AM", "11:00 AM", "2:00 PM"]
+                },
+                "D004": {
+                    "name": "Dr. Rose",
+                    "specialization": "Neurologist",
+                    "slots": ["12:00 PM", "1:30 PM", "4:00 PM"]
+                }
+            },
+            "SkinGlow Clinic": {
+                "D002": {
+                    "name": "Dr. Alice",
+                    "specialization": "Dermatologist",
+                    "slots": ["9:00 AM", "1:00 PM", "4:00 PM"]
+                }
+            },
+            "LittleCare Children's Hospital": {
+                "D003": {
+                    "name": "Dr. John",
+                    "specialization": "Pediatrician",
+                    "slots": ["10:30 AM", "12:30 PM", "3:00 PM"]
+                }
+            }
+        };
+
+        let mobileUnits = {
+            "Dialysis": ["10:00 AM", "2:00 PM"],
+            "Diagnostics": ["11:00 AM", "3:00 PM"]
+        };
+
+        let symptomRules = {
+            "fever": "Possible infection — consult GP",
+            "chest pain": "Seek urgent cardiology consult",
+            "rash": "Dermatology consult advised",
+            "headache": "Monitor symptoms, consider GP visit",
+            "cough": "Possible respiratory issue — GP consult"
+        };
+
+        let users = {};
+        let appointments = {};
+        let ruralVitals = {};
+        let occupationalAudits = {};
+        let session = { userId: null };
+
+        // Initialize the application
+        function initApp() {
+            populateHospitals();
+            populateServices();
+        }
+
+        // Tab management
+        function showTab(tabId) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+
+            document.querySelector(`.tab[onclick="showTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Utility functions
+        function showOutput(elementId, message, type = 'info') {
+            const output = document.getElementById(elementId);
+            output.textContent = message;
+            output.className = `output ${type}`;
+        }
+
+        function clearOutput(elementId) {
+            document.getElementById(elementId).textContent = '';
+            document.getElementById(elementId).className = 'output';
+        }
+
+        // Registration function
+        function register() {
+            const name = document.getElementById('reg-name').value;
+            const age = document.getElementById('reg-age').value;
+            const phone = document.getElementById('reg-phone').value;
+            const userId = document.getElementById('reg-userid').value;
+            const password = document.getElementById('reg-password').value;
+
+            if (!name || !age || !phone || !userId || !password) {
+                showOutput('register-output', '❌ Please fill in all fields.', 'error');
+                return;
+            }
+
+            if (users[userId]) {
+                showOutput('register-output', '❌ User ID already exists.', 'error');
+                return;
+            }
+
+            users[userId] = { name, age, phone, password };
+            showOutput('register-output', `✅ Registered successfully as ${name}!`, 'success');
+
+            // Clear form
+            document.getElementById('reg-name').value = '';
+            document.getElementById('reg-age').value = '';
+            document.getElementById('reg-phone').value = '';
+            document.getElementById('reg-userid').value = '';
+            document.getElementById('reg-password').value = '';
+        }
+
+        // Login/Logout functions
+        function login() {
+            const userId = document.getElementById('login-userid').value;
+            const password = document.getElementById('login-password').value;
+
+            if (users[userId] && users[userId].password === password) {
+                session.userId = userId;
+                showOutput('login-output', `✅ Logged in as ${users[userId].name}!`, 'success');
+            } else {
+                showOutput('login-output', '❌ Invalid User ID or password.', 'error');
+            }
+        }
+
+        function logout() {
+            session.userId = null;
+            showOutput('login-output', '👋 Logged out.', 'info');
+        }
+
+        // Hospital and doctor management functions
+        function populateHospitals() {
+            const select = document.getElementById('hospital-select');
+            if (!select) return; // Element not ready yet
+
+            select.innerHTML = '<option value="">Choose a hospital</option>';
+
+            Object.keys(hospitals).forEach(hospital => {
+                const option = document.createElement('option');
+                option.value = hospital;
+                option.textContent = hospital;
+                select.appendChild(option);
+            });
+        }
+
+        function updateDoctors() {
+            const hospitalSelect = document.getElementById('hospital-select');
+            const doctorSelect = document.getElementById('doctor-select');
+            const slotSelect = document.getElementById('slot-select');
+
+            doctorSelect.innerHTML = '<option value="">Choose a doctor</option>';
+            slotSelect.innerHTML = '<option value="">Choose a time slot</option>';
+
+            const hospital = hospitalSelect.value;
+            if (hospital && hospitals[hospital]) {
+                Object.entries(hospitals[hospital]).forEach(([docId, info]) => {
+                    const option = document.createElement('option');
+                    option.value = docId;
+                    option.textContent = `${info.name} (${info.specialization})`;
+                    doctorSelect.appendChild(option);
+                });
+            }
+        }
+
+        function updateSlots() {
+            const hospitalSelect = document.getElementById('hospital-select');
+            const doctorSelect = document.getElementById('doctor-select');
+            const slotSelect = document.getElementById('slot-select');
+
+            slotSelect.innerHTML = '<option value="">Choose a time slot</option>';
+
+            const hospital = hospitalSelect.value;
+            const docId = doctorSelect.value;
+
+            if (hospital && docId && hospitals[hospital] && hospitals[hospital][docId]) {
+                hospitals[hospital][docId].slots.forEach(slot => {
+                    const option = document.createElement('option');
+                    option.value = slot;
+                    option.textContent = slot;
+                    slotSelect.appendChild(option);
+                });
+            }
+        }
+
+        function bookAppointment() {
+            if (!session.userId) {
+                showOutput('appointment-output', '❌ Please log in first.', 'error');
+                return;
+            }
+
+            const hospital = document.getElementById('hospital-select').value;
+            const docId = document.getElementById('doctor-select').value;
+            const slot = document.getElementById('slot-select').value;
+
+            if (!hospital || !docId || !slot) {
+                showOutput('appointment-output', '❌ Please fill in all fields.', 'error');
+                return;
+            }
+
+            if (!hospitals[hospital] || !hospitals[hospital][docId]) {
+                showOutput('appointment-output', '❌ Invalid selection.', 'error');
+                return;
+            }
+
+            const slotIndex = hospitals[hospital][docId].slots.indexOf(slot);
+            if (slotIndex === -1) {
+                showOutput('appointment-output', '❌ Slot not available.', 'error');
+                return;
+            }
+
+            // Remove the slot and create appointment
+            hospitals[hospital][docId].slots.splice(slotIndex, 1);
+            const docInfo = hospitals[hospital][docId];
+
+            appointments[session.userId] = {
+                doctor: docInfo.name,
+                specialization: docInfo.specialization,
+                hospital: hospital,
+                slot: slot,
+                link: "https://meet.google.com/xyz-abc-def"
+            };
+
+            showOutput(
+                'appointment-output',
+                `✅ Appointment confirmed with ${docInfo.name} at ${slot}.\n🏥 Hospital: ${hospital}\n🔗 Meet Link: ${appointments[session.userId].link}`,
+                'success'
+            );
+
+            // Update slots dropdown
+            updateSlots();
+        }
+
+        // Mobile units functions
+        function populateServices() {
+            const select = document.getElementById('service-select');
+            if (!select) return; // Element not ready yet
+
+            select.innerHTML = '<option value="">Choose a service</option>';
+
+            Object.keys(mobileUnits).forEach(service => {
+                const option = document.createElement('option');
+                option.value = service;
+                option.textContent = service;
+                select.appendChild(option);
+            });
+        }
+
+        function updateMobileSlots() {
+            const serviceSelect = document.getElementById('service-select');
+            const slotSelect = document.getElementById('mobile-slot-select');
+
+            slotSelect.innerHTML = '<option value="">Choose a time slot</option>';
+
+            const service = serviceSelect.value;
+            if (service && mobileUnits[service]) {
+                mobileUnits[service].forEach(slot => {
+                    const option = document.createElement('option');
+                    option.value = slot;
+                    option.textContent = slot;
+                    slotSelect.appendChild(option);
+                });
+            }
+        }
+
+        function bookMobileUnit() {
+            if (!session.userId) {
+                showOutput('mobile-output', '❌ Please log in first.', 'error');
+                return;
+            }
+
+            const service = document.getElementById('service-select').value;
+            const slot = document.getElementById('mobile-slot-select').value;
+
+            if (!service || !slot) {
+                showOutput('mobile-output', '❌ Please select service and slot.', 'error');
+                return;
+            }
+
+            const slotIndex = mobileUnits[service].indexOf(slot);
+            if (slotIndex === -1) {
+                showOutput('mobile-output', '❌ Slot not available.', 'error');
+                return;
+            }
+
+            mobileUnits[service].splice(slotIndex, 1);
+            showOutput('mobile-output', `✅ ${service} mobile unit booked at ${slot}!`, 'success');
+
+            updateMobileSlots();
+        }
+
+        // Rural telemedicine functions
+        function submitVitals() {
+            if (!session.userId) {
+                showOutput('vitals-output', '❌ Please log in first.', 'error');
+                return;
+            }
+
+            const bp = document.getElementById('bp-input').value;
+            const sugar = document.getElementById('sugar-input').value;
+            const oxygen = document.getElementById('oxygen-input').value;
+
+            if (!bp || !sugar || !oxygen) {
+                showOutput('vitals-output', '❌ Please fill in all vital signs.', 'error');
+                return;
+            }
+
+            ruralVitals[session.userId] = { BP: bp, Sugar: sugar, Oxygen: oxygen };
+
+            const alerts = [];
+            if (bp && parseInt(bp.split("/")[0]) > 140) {
+                alerts.push("⚠️ High BP detected.");
+            }
+            if (sugar && parseInt(sugar) > 180) {
+                alerts.push("⚠️ High blood sugar detected.");
+            }
+            if (oxygen && parseInt(oxygen) < 92) {
+                alerts.push("⚠️ Low oxygen detected.");
+            }
+
+            const message = "✅ Vitals submitted.\n" + (alerts.length ? alerts.join("\n") : "All vitals normal.");
+            const type = alerts.length ? "warning" : "success";
+
+            showOutput('vitals-output', message, type);
+        }
+
+        function showVitalsHistory() {
+            if (!session.userId || !ruralVitals[session.userId]) {
+                showOutput('vitals-output', 'No vitals recorded yet.', 'info');
+                return;
+            }
+
+            const v = ruralVitals[session.userId];
+            showOutput(
+                'vitals-output',
+                `📊 Latest Vitals:\nBP: ${v.BP}, Sugar: ${v.Sugar}, Oxygen: ${v.Oxygen}`,
+                'info'
+            );
+        }
+
+        // Occupational health functions
+        function registerCompany() {
+            const name = document.getElementById('company-name').value;
+            const employees = document.getElementById('employees-count').value;
+
+            if (!name || !employees) {
+                showOutput('occupational-output', '❌ Please fill in all fields.', 'error');
+                return;
+            }
+
+            if (occupationalAudits[name]) {
+                showOutput('occupational-output', '❌ Company already registered.', 'error');
+                return;
+            }
+
+            occupationalAudits[name] = { employees: employees, audits: [] };
+            showOutput('occupational-output', `✅ Company ${name} registered with ${employees} employees.`, 'success');
+        }
+
+        function scheduleAudit() {
+            const name = document.getElementById('audit-company').value;
+            const date = document.getElementById('audit-date').value;
+
+            if (!name || !date) {
+                showOutput('occupational-output', '❌ Please fill in all fields.', 'error');
+                return;
+            }
+
+            if (!occupationalAudits[name]) {
+                showOutput('occupational-output', '❌ Company not found. Please register first.', 'error');
+                return;
+            }
+
+            occupationalAudits[name].audits.push(date);
+            showOutput('occupational-output', `✅ Audit scheduled for ${name} on ${date}.`, 'success');
+        }
+
+        // AI diagnostics functions
+        function aiDiagnose() {
+            const symptoms = document.getElementById('symptoms-input').value.toLowerCase();
+
+            if (!symptoms) {
+                showOutput('ai-output', '❌ Please enter your symptoms.', 'error');
+                return;
+            }
+
+            const matches = [];
+            Object.entries(symptomRules).forEach(([symptom, suggestion]) => {
+                if (symptoms.includes(symptom)) {
+                    matches.push(`- ${suggestion}`);
+                }
+            });
+
+            const result =
+                "⚠️ Disclaimer: Prototype only — not a medical diagnosis.\n\n" +
+                (matches.length
+                    ? matches.join("\n")
+                    : "No matching suggestions found. Please consult a healthcare professional.");
+
+            showOutput('ai-output', result, 'warning');
+        }
+
+        // Summary function
+        function viewSummary() {
+            if (!session.userId) {
+                showOutput('summary-output', '❌ Please log in first.', 'error');
+                return;
+            }
+
+            if (appointments[session.userId]) {
+                const appt = appointments[session.userId];
+                const summary = `📋 Appointment Summary:\n\nDoctor: ${appt.doctor} (${appt.specialization})\nHospital: ${appt.hospital}\nSlot: ${appt.slot}\nLink: ${appt.link}`;
+                showOutput('summary-output', summary, 'success');
+            } else {
+                showOutput('summary-output', 'You have no appointments yet.', 'info');
+            }
+        }
+
+        // Initialize the app when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            setTimeout(initApp, 100); // Small delay to ensure all elements are loaded
+        });
+
+        // Also initialize on window load as backup
+        window.addEventListener('load', function () {
+            initApp();
+        });
+    </script>
+</body>
+</html>
+```
